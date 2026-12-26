@@ -5,14 +5,12 @@ import com.flowforge.backend.service.JobService;
 import jakarta.validation.Valid;
 
 import com.flowforge.backend.model.Job;
-
 import org.springframework.http.HttpStatus;
 import com.flowforge.backend.dto.CreateJobRequest;
-import org.springframework.web.bind.annotation.PostMapping;
+import com.flowforge.backend.dto.UpdateJobStatusRequest;
+
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+
 import java.util.List;
 
 @RestController
@@ -22,6 +20,15 @@ public class JobController {
 
     public JobController(JobService jobService) {
         this.jobService = jobService;
+    }
+
+    @PatchMapping("/{id}/status")
+    public Job updateJobStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateJobStatusRequest request) {
+        return jobService.updateJobStatus(
+                id,
+                request.getStatus());
     }
 
     @PostMapping
