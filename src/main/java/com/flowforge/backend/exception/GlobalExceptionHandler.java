@@ -18,6 +18,20 @@ import tools.jackson.databind.exc.InvalidFormatException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+        @ExceptionHandler(UserAlreadyExistsException.class)
+        public ResponseEntity<Map<String, Object>> handleUserAlreadyExists(
+                        UserAlreadyExistsException exception) {
+
+                Map<String, Object> response = Map.of(
+                                "status", 409,
+                                "error", "Conflict",
+                                "message", exception.getMessage());
+
+                return ResponseEntity
+                                .status(HttpStatus.CONFLICT)
+                                .body(response);
+        }
+
         @ExceptionHandler(JobNotFoundException.class)
         public ResponseEntity<Map<String, Object>> handleJobNotFound(
                         JobNotFoundException exception) {
