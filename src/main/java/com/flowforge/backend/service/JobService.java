@@ -1,90 +1,68 @@
 package com.flowforge.backend.service;
 
-import org.springframework.stereotype.Service;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
-
+import com.flowforge.backend.exception.InvalidJobStatusException;
 import com.flowforge.backend.exception.JobNotFoundException;
 import com.flowforge.backend.model.Job;
 import com.flowforge.backend.model.JobStatus;
 import com.flowforge.backend.model.JobType;
+import com.flowforge.backend.repository.JobRepository;
+import org.springframework.stereotype.Service;
 
-import java.util.List;
 import java.util.ArrayList;
-import com.flowforge.backend.exception.InvalidJobStatusException;
+import java.util.List;
 
 @Service
 public class JobService {
-    private final ConcurrentHashMap<Long, Job> jobs = new ConcurrentHashMap<>();
+    private final JobRepository jobRepository;
 
-    private final AtomicLong idGenerator = new AtomicLong(0);
+    public JobService(JobRepository jobRepository) {
+        this.jobRepository = jobRepository;
+    }
 
-    private boolean isValidTransition(
-            JobStatus currentStatus,
-            JobStatus newStatus) {
+    private boolean isValidTransition(JobStatus currentStatus, JobStatus newStatus) {
         return switch (currentStatus) {
-
             case PENDING -> newStatus == JobStatus.RUNNING;
-
             case RUNNING -> newStatus == JobStatus.COMPLETED
                     || newStatus == JobStatus.FAILED;
-
             case COMPLETED, FAILED -> false;
         };
     }
 
     public Job createJob(String name, JobType type) {
-        Long id = idGenerator.incrementAndGet();
-
-        Job job = new Job(id, name, type, JobStatus.PENDING);
-        jobs.put(id, job);
-
-        return job;
+        Job job = new Job(null, name, type, JobStatus.PENDING);
+        return jobRepository.save(job);
     }
 
     public List<Job> getAllJobs() {
-        return new ArrayList<>(jobs.values());
+        return new ArrayList<>(jobRepository.findAll());
     }
 
-    public Job getJobById(Long id) {
-        Job job = jobs.get(id);
-        if (job == null) {
-            throw new JobNotFoundException(id);
+    public Job getJobById(String id) {
+        return jobRepository.findById(id)
+                .orElseThrow(() -> new JobNotFoundException(id));
+    }
+
+    public Job updateJobStatus(String id, JobStatus newStatus) {
+        Job job = jobRepository.findById(id)
+                .orElseThrow(() -> new JobNotFoundException(id));
+
+        if (job.getStatus() == newStatus) {
+            return job;
         }
-        return job;
-    }
 
-    public Job updateJobStatus(Long id, JobStatus newStatus) {
-
-        return jobs.compute(id, (key, job) -> {
-
-            if (job == null) {
-                throw new JobNotFoundException(id);
-            }
-
-            if (job.getStatus() == newStatus) {
-                return job;
-            }
-
-            if (!isValidTransition(job.getStatus(), newStatus)) {
-                throw new InvalidJobStatusException(
-                        job.getStatus(),
-                        newStatus);
-            }
-
-            return new Job(
-                    job.getId(),
-                    job.getName(),
-                    job.getType(),
-                    newStatus);
-        });
-    }
-
-    public String deleteJobById(Long id) {
-        Job remove = jobs.remove(id);
-        if (remove == null) {
-            throw new JobNotFoundException(id);
+        if (!isValidTransition(job.getStatus(), newStatus)) {
+            throw new InvalidJobStatusException(job.getStatus(), newStatus);
         }
+
+        job.setStatus(newStatus);
+        return jobRepository.save(job);
+    }
+
+    public String deleteJobById(String id) {
+        Job job = jobRepository.findById(id)
+                .orElseThrow(() -> new JobNotFoundException(id));
+
+        jobRepository.delete(job);
         return "job successfully removed";
     }
 }

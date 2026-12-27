@@ -1,23 +1,32 @@
 package com.flowforge.backend.model;
 
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
+@Document(collection = "jobs")
 public class Job {
-    private Long id;
+    @Id
+    private String id;
     private String name;
     private JobType type;
     private JobStatus status;
 
-    public Job(Long id, String name, JobType type, JobStatus status) {
+    public Job() {
+        // Required by Spring Data when it creates a document instance.
+    }
+
+    public Job(String id, String name, JobType type, JobStatus status) {
         this.id = id;
         this.name = name;
         this.type = type;
         this.status = status;
     }
 
-    public Long getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 
