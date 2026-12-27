@@ -24,7 +24,7 @@ public class JobController {
 
     @PatchMapping("/{id}/status")
     public Job updateJobStatus(
-            @PathVariable Long id,
+            @PathVariable String id,
             @Valid @RequestBody UpdateJobStatusRequest request) {
         return jobService.updateJobStatus(
                 id,
@@ -46,12 +46,12 @@ public class JobController {
     }
 
     @GetMapping("/{id}")
-    public Job getJobById(@PathVariable Long id) {
+    public Job getJobById(@PathVariable String id) {
         return jobService.getJobById(id);
     }
 
     @DeleteMapping("/{id}")
-    public String deleteJobById(@PathVariable Long id) {
+    public String deleteJobById(@PathVariable String id) {
         return jobService.deleteJobById(id);
     }
 }

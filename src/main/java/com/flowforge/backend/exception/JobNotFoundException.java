@@ -1,7 +1,7 @@
 package com.flowforge.backend.exception;
 
 public class JobNotFoundException extends RuntimeException {
-    public JobNotFoundException(Long id) {
+    public JobNotFoundException(String id) {
         super("Job not found with id: " + id);
     }
 }
