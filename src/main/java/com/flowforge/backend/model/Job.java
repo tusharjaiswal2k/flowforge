@@ -11,9 +11,7 @@ public class Job {
     private JobType type;
     private JobStatus status;
 
-    public Job() {
-        // Required by Spring Data when it creates a document instance.
-    }
+    public Job() {}
 
     public Job(String id, String name, JobType type, JobStatus status) {
         this.id = id;
